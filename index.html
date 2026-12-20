@@ -46,140 +46,34 @@ a{color:#7dd3fc}
 </div>
 <div id="tab-dash">
 <div class="grid" id="stats"></div>
-<div class="card"><h3>Aaj Ke Bills</h3><div id="todayList"></div></div>
-<div class="card"><h3>Date Guzar Gayi (Baqaya)</h3><div id="overList"></div></div>
-<div class="card"><h3>Aane Wale 7 Din</h3><div id="soonList"></div></div>
+<div class="card"><h3>Today's Bills</h3><div id="todayList"></div></div>
+<div class="card"><h3>Overdue Bills</h3><div id="overList"></div></div>
+<div class="card"><h3>Due in Next 7 Days</h3><div id="soonList"></div></div>
 </div>
 <div id="tab-customers" class="hidden">
-<div class="card"><h3>Sare Customers</h3>
-<input id="search" placeholder="Naam, number ya area search karo" oninput="render()">
+<div class="card"><h3>All Customers</h3>
+<input id="search" placeholder="Search name, number or area" oninput="render()">
 <div id="customerList"></div></div>
 </div>
 <div id="tab-add" class="hidden">
-<div class="card"><h3 id="formTitle">Naya Customer</h3>
-<input id="cName" placeholder="Customer ka naam">
+<div class="card"><h3 id="formTitle">New Customer</h3>
+<input id="cName" placeholder="Customer name">
 <input id="cPhone" placeholder="Mobile number">
 <input id="cArea" placeholder="Area / Address, Charsadda">
 <select id="cPackage" onchange="pkgChanged()"></select>
-<input id="cPrice" type="number" placeholder="Monthly fees">
-<label class="small">Connection ki date (pehla bill isi din)</label>
+<input id="cPrice" type="number" placeholder="Monthly fee">
+<label class="small">Connection date (first bill on this date)</label>
 <input id="cDate" type="date">
-<textarea id="cNote" placeholder="Note / Complaint (agar hai)"></textarea>
+<textarea id="cNote" placeholder="Note / Complaint (if any)"></textarea>
 <button class="green" onclick="saveCustomer()" style="width:100%">Save Customer</button>
 <button class="gray hidden" id="cancelEdit" onclick="resetForm()" style="width:100%">Cancel Edit</button>
 </div></div>
 <div id="tab-packages" class="hidden">
 <div class="card"><h3>Packages</h3><div id="packageList"></div></div>
-<div class="card"><h3 id="pkgTitle">Naya Package</h3>
-<input id="pName" placeholder="Package naam, masalan 10 Mbps">
+<div class="card"><h3 id="pkgTitle">New Package</h3>
+<input id="pName" placeholder="Package name, e.g. 10 Mbps">
 <input id="pPrice" type="number" placeholder="Price">
-<input id="pNote" placeholder="Note, masalan Upgraded 16 Mbps">
+<input id="pNote" placeholder="Note, e.g. Upgraded 16 Mbps">
 <button class="green" onclick="savePackage()" style="width:100%">Save Package</button>
 </div></div>
 </div></div>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import{getFirestore,collection,doc,addDoc,updateDoc,deleteDoc,onSnapshot,serverTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyAF6lnZ0CZJ1nepA43nhBbpztMD25RvMSE",authDomain:"pace-telecom-998f8.firebaseapp.com",projectId:"pace-telecom-998f8",storageBucket:"pace-telecom-998f8.firebasestorage.app",messagingSenderId:"1027884413925",appId:"1:1027884413925:web:d7b5df87bd4005058af50c",measurementId:"G-3TT5MFKQNM"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let uid=null,customers=[],packages=[],editId=null,editPkgId=null,unsubs=[];
-const $=id=>document.getElementById(id);
-const todayStr=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fmt=d=>d?d.split("-").reverse().join("/"):"-";
-const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-window.login=async()=>{let u=$("username").value.trim().toLowerCase();if(u==="pace")u="pace@gmail.com";try{await signInWithEmailAndPassword(auth,u,$("password").value)}catch(e){$("loginErr").textContent="Username ya password galat hai"}};
-window.logout=()=>signOut(auth);
-window.showTab=t=>{["dash","customers","add","packages"].forEach(x=>$("tab-"+x).classList.toggle("hidden",x!==t))};
-onAuthStateChanged(auth,user=>{
-unsubs.forEach(f=>f());unsubs=[];
-if(!user){uid=null;$("loginBox").classList.remove("hidden");$("appBox").classList.add("hidden");return}
-uid=user.uid;$("loginBox").classList.add("hidden");$("appBox").classList.remove("hidden");
-unsubs.push(onSnapshot(collection(db,"users",uid,"customers"),s=>{customers=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
-unsubs.push(onSnapshot(collection(db,"users",uid,"packages"),async s=>{
-packages=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.price-b.price);
-if(packages.length===0){const def=[["3 Mbps",1900,"Upgraded 5 Mbps"],["5 Mbps",2400,"Upgraded 9 Mbps"],["10 Mbps",3400,"Upgraded 16 Mbps"],["15 Mbps",4200,"Upgraded 21 Mbps"],["20 Mbps",5400,"Upgraded 26 Mbps"],["GIO Fiber 6 Mbps",1900,""],["GIO Fiber 15 Mbps",2400,""],["GIO Fiber 30 Mbps",3400,""]];
-for(let p of def)await addDoc(collection(db,"users",uid,"packages"),{name:p[0],price:p[1],note:p[2]})}
-renderPackages();render()}));
-});
-function status(c){let t=todayStr();if(c.nextDue<t)return["over","Baqaya"];if(c.nextDue===t)return["today","Aaj bill hai"];
-let d=(new Date(c.nextDue)-new Date(t))/86400000;if(d<=7)return["soon",Math.ceil(d)+" din baad"];return["ok","Theek hai"]}
-function card(c){let s=status(c);return`<div class="customer"><b>${esc(c.name)}</b> <span class="badge ${s[0]}">${s[1]}</span><br>
-📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> | ${esc(c.area)}<br>
-Package: ${esc(c.packageName)} | Fees: Rs. ${c.price}<br>
-Connection: ${fmt(c.connectionDate)} | Agla bill: <b>${fmt(c.nextDue)}</b>
-${c.note?`<br>Note: ${esc(c.note)}`:""}<br>
-<button class="green" onclick="markPaid('${c.id}')">Payment Mil Gayi</button>
-<button onclick="editCustomer('${c.id}')">Edit</button>
-<button class="red" onclick="delCustomer('${c.id}')">Delete</button></div>`}
-window.render=()=>{
-let t=todayStr(),soon=new Date(t);soon.setDate(soon.getDate()+7);
-let soonStr=soon.toISOString().slice(0,10);
-let over=customers.filter(c=>c.nextDue<t),tod=customers.filter(c=>c.nextDue===t),
-up=customers.filter(c=>c.nextDue>t&&c.nextDue<=soonStr);
-let dueAmount=[...over,...tod].reduce((a,c)=>a+Number(c.price||0),0);
-let monthly=customers.reduce((a,c)=>a+Number(c.price||0),0);
-$("stats").innerHTML=`<div class="stat"><b>${customers.length}</b>Kul Customers</div>
-<div class="stat"><b>${tod.length}</b>Aaj Ke Bills</div>
-<div class="stat"><b>${over.length}</b>Baqaya Customers</div>
-<div class="stat"><b>Rs. ${dueAmount}</b>Lena Hai</div>
-<div class="stat"><b>Rs. ${monthly}</b>Monthly Kul</div>`;
-$("todayList").innerHTML=tod.map(card).join("")||"<p class='small'>Aaj koi bill nahi</p>";
-$("overList").innerHTML=over.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>Koi baqaya nahi</p>";
-$("soonList").innerHTML=up.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>Agley 7 din me koi bill nahi</p>";
-let q=($("search").value||"").toLowerCase();
-$("customerList").innerHTML=customers.filter(c=>(c.name+" "+c.phone+" "+c.area).toLowerCase().includes(q))
-.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>Koi customer nahi</p>";
-};
-  window.pkgChanged=()=>{let p=packages.find(x=>x.id===$("cPackage").value);if(p)$("cPrice").value=p.price};
-function renderPackages(){
-$("cPackage").innerHTML=packages.map(p=>`<option value="${p.id}">${esc(p.name)} - Rs. ${p.price}</option>`).join("");
-if(packages.length&&!$("cPrice").value)$("cPrice").value=packages[0].price;
-$("packageList").innerHTML=packages.map(p=>`<div class="customer"><b>${esc(p.name)}</b> - Rs. ${p.price}
-${p.note?`<br><span class="small">${esc(p.note)}</span>`:""}<br>
-<button onclick="editPackage('${p.id}')">Edit</button>
-<button class="red" onclick="delPackage('${p.id}')">Delete</button></div>`).join("");
-}
-window.saveCustomer=async()=>{
-let p=packages.find(x=>x.id===$("cPackage").value);
-let data={name:$("cName").value.trim(),phone:$("cPhone").value.trim(),area:$("cArea").value.trim(),
-packageName:p?p.name:"",price:Number($("cPrice").value||0),connectionDate:$("cDate").value,note:$("cNote").value.trim()};
-if(!data.name||!data.phone||!data.connectionDate){alert("Naam, number aur connection date lazmi hai");return}
-if(editId){let old=customers.find(c=>c.id===editId);data.nextDue=old.nextDue;
-if(old.connectionDate!==data.connectionDate&&confirm("Connection date badal gayi hai. Agla bill bhi nayi date se kar dun?"))data.nextDue=data.connectionDate;
-await updateDoc(doc(db,"users",uid,"customers",editId),data)}
-else{data.nextDue=data.connectionDate;data.createdAt=serverTimestamp();
-await addDoc(collection(db,"users",uid,"customers"),data)}
-resetForm();showTab("customers")};
-window.resetForm=()=>{editId=null;$("formTitle").textContent="Naya Customer";
-["cName","cPhone","cArea","cNote"].forEach(i=>$(i).value="");$("cDate").value=todayStr();
-$("cancelEdit").classList.add("hidden");pkgChanged()};
-window.editCustomer=id=>{let c=customers.find(x=>x.id===id);if(!c)return;editId=id;
-$("formTitle").textContent="Customer Edit Karo";$("cName").value=c.name;$("cPhone").value=c.phone;
-$("cArea").value=c.area;$("cPrice").value=c.price;$("cDate").value=c.connectionDate;$("cNote").value=c.note||"";
-let p=packages.find(x=>x.name===c.packageName);if(p)$("cPackage").value=p.id;
-$("cancelEdit").classList.remove("hidden");showTab("add");window.scrollTo(0,0)};
-window.delCustomer=async id=>{if(confirm("Ye customer delete kar dun?"))await deleteDoc(doc(db,"users",uid,"customers",id))};
-window.markPaid=async id=>{let c=customers.find(x=>x.id===id);if(!c)return;
-let method=prompt("Payment kaise mili? Cash / EasyPaisa / JazzCash","Cash");if(method===null)return;
-await addDoc(collection(db,"users",uid,"payments"),{customerId:id,name:c.name,amount:Number(c.price),
-method:method,date:todayStr(),billDate:c.nextDue,createdAt:serverTimestamp()});
-let d=new Date(c.nextDue+"T00:00:00");let day=d.getDate();d.setMonth(d.getMonth()+1);
-if(d.getDate()!==day)d.setDate(0);
-let nd=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-await updateDoc(doc(db,"users",uid,"customers",id),{nextDue:nd,lastPaid:todayStr()});
-          
-alert("Payment save ho gayi. Agla bill: "+fmt(nd))};
-window.savePackage=async()=>{let data={name:$("pName").value.trim(),price:Number($("pPrice").value||0),note:$("pNote").value.trim()};
-if(!data.name||!data.price){alert("Package naam aur price likho");return}
-if(editPkgId)await updateDoc(doc(db,"users",uid,"packages",editPkgId),data);
-
-else await addDoc(collection(db,"users",uid,"packages"),data);
-editPkgId=null;$("pkgTitle").textContent="Naya Package";["pName","pPrice","pNote"].forEach(i=>$(i).value="")};
-window.editPackage=id=>{let p=packages.find(x=>x.id===id);if(!p)return;editPkgId=id;
-$("pkgTitle").textContent="Package Edit Karo";$("pName").value=p.name;$("pPrice").value=p.price;$("pNote").value=p.note||""};
-window.delPackage=async id=>{if(confirm("Ye package delete kar dun?"))await deleteDoc(doc(db,"users",uid,"packages",id))};
-$("cDate").value=todayStr();
-</script>
-</body>
-</html>
