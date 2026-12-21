@@ -202,4 +202,5 @@ for(let r of rows){let g=(...k)=>{for(let x of k){let key=Object.keys(r).find(y=
 let name=g('name','customer','customername'),user=g('username','user','userid','payid');if(!name&&!user)continue;
 await addDoc(col('customers'),{name:String(name||user),user:String(user||name),phone:String(g('phone','mobile','number')||''),area:String(g('area','address')||''),pkg:String(g('package','pkg','plan')||''),price:+g('price','amount','fee','monthly')||0,due:String(g('due','duedate')||today()),pending:+g('pending','balance')||0,created:today()});ok++}
 alert(ok+' customers app me aa gaye');inp.value=''};
+setInterval(()=>{let out=[...document.querySelectorAll('button')].find(b=>/logout/i.test(b.textContent)&&b.offsetParent);mbar.style.display=out?'block':'none'},500);
 </script></body></html>
