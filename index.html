@@ -95,7 +95,7 @@ return`<div class="customer"><b>${esc(c.name)}</b> <span class="badge ${s[0]}">$
 📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> | ${esc(c.area)}<br>
 Package: ${esc(c.packageName)} | Fees: Rs. ${c.price}<br>
 Connection: ${fmt(c.connectionDate)} | Next Bill: <b>${fmt(c.nextDue)}</b><br>
-${due>0?`<span class="pend">Pending / Remaining: Rs. ${due}</span><br>`:`<span class="paid">Remaining: Rs. 0</span><br>`}
+${due>0?`<span class="badge over">UNPAID</span><br>`:`<span class="badge ok">PAID</span><br>`}${due>0?`<span class="pend">Pending / Remaining: Rs. ${due}</span><br>`:`<span class="paid">Remaining: Rs. 0</span><br>`}
 ${lp?`<span class="paid">Paid Rs. ${lp.amount}</span> (${fmt(lp.date)})<br>
 Recharged by: <b>${esc(lp.rechargedBy)}</b><br>
 Method: <b>${esc(lp.method)}</b>${lp.senderName?` | Easypaisa from: <b>${esc(lp.senderName)}</b>`:""}<br>
