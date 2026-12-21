@@ -8,7 +8,7 @@
   "icons": [
     {
       "src": "IMG-20261222-WA8991.jpg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/jpeg",
       "purpose": "any"
     }
