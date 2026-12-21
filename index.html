@@ -180,4 +180,26 @@ $('invBox').innerHTML=`<div style="background:#fff;color:#222;padding:18px;borde
 <div style="text-align:right;margin-top:12px">Subtotal: Rs. <span id="iSub">0</span><br>Tax <input id="iTax" type="number" value="0" oninput="calcInv()" style="width:50px">% : Rs. <span id="iTaxAmt">0</span><br><b>Total: Rs. <span id="iTot">0</span></b></div>
 <div contenteditable style="margin-top:16px">${esc($('iNote').value||'Thank you for your business.')}</div></div>`;
 addInvRow();let r=document.querySelector('.irow');r.children[0].textContent=$('iItem').value||c.pkg||'Internet Service';r.querySelector('.iq').value=$('iQty').value||1;r.querySelector('.ip').value=rate;calcInv()};
+let xls=document.createElement('script');xls.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';document.head.appendChild(xls);
+let mbar=document.createElement('div');mbar.style.cssText='background:#fff;padding:12px;margin:10px;border-radius:12px;text-align:center';
+mbar.innerHTML=`<b>Month:</b> <input type="month" id="selMonth" value="${today().slice(0,7)}" onchange="showMonth()" style="padding:8px">
+<div id="monthBox" style="margin:10px 0;font-weight:bold"></div>
+<button onclick="exportExcel()" style="background:#16803c;color:#fff;padding:10px;border:0;border-radius:8px">📥 App se Excel</button>
+<label style="background:#2563eb;color:#fff;padding:10px;border-radius:8px;display:inline-block">📤 Excel se App<input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(this)" style="display:none"></label>`;
+document.querySelector('header').after(mbar);
+window.showMonth=()=>{let m=$('selMonth').value,list=pays.filter(p=>String(p.date||p.paidAt||'').startsWith(m));let sum=f=>list.filter(f).reduce((a,p)=>a+(+p.amount||+p.amt||0),0);
+$('monthBox').innerHTML=`${m} &nbsp; Total: Rs. ${sum(()=>1)} &nbsp;|&nbsp; Cash: Rs. ${sum(p=>/cash/i.test(p.method||p.mode||''))} &nbsp;|&nbsp; Easypaisa: Rs. ${sum(p=>/easy/i.test(p.method||p.mode||''))} &nbsp;|&nbsp; Online: Rs. ${sum(p=>/online|bank/i.test(p.method||p.mode||''))}<br><small>${list.length} payments is month me</small>`};
+setInterval(()=>{if($('selMonth'))showMonth()},3000);
+window.exportExcel=()=>{if(!window.XLSX)return alert('Excel load ho raha hai, 5 second ruk kar phir dabao');
+let wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(custs),'Customers');
+XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(pays),'Payments');
+XLSX.writeFile(wb,'Pace-Telecom-'+$('selMonth').value+'.xlsx')};
+window.importExcel=async inp=>{if(!window.XLSX)return alert('Excel load ho raha hai, ruk kar phir select karo');
+let f=inp.files[0];if(!f)return;let wb=XLSX.read(await f.arrayBuffer());let rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+if(!confirm(rows.length+' customers app me dalen?'))return;let ok=0;
+for(let r of rows){let g=(...k)=>{for(let x of k){let key=Object.keys(r).find(y=>y.toLowerCase().replace(/[^a-z]/g,'')==x);if(key)return r[key]}return ''};
+let name=g('name','customer','customername'),user=g('username','user','userid','payid');if(!name&&!user)continue;
+await addDoc(col('customers'),{name:String(name||user),user:String(user||name),phone:String(g('phone','mobile','number')||''),area:String(g('area','address')||''),pkg:String(g('package','pkg','plan')||''),price:+g('price','amount','fee','monthly')||0,due:String(g('due','duedate')||today()),pending:+g('pending','balance')||0,created:today()});ok++}
+alert(ok+' customers app me aa gaye');inp.value=''};
 </script></body></html>
