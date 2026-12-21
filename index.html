@@ -168,4 +168,16 @@ Username: ${esc(c.user)} | Pay ID: ${esc(c.payId)} | Number: ${esc(c.phone)}<br>
 ${esc($('iItem').value)} x ${$('iQty').value} = <b>Rs. ${amt}</b><br>
 Balance Due: Rs. ${c.pending}<br>${esc($('iNote').value)}`};
 $('fDate').value=today();
+window.calcInv=()=>{let s=0;document.querySelectorAll('.irow').forEach(r=>{let q=+r.querySelector('.iq').value||0,p=+r.querySelector('.ip').value||0;r.querySelector('.ia').textContent=(q*p).toFixed(2);s+=q*p});let t=s*(+$('iTax').value||0)/100;$('iSub').textContent=s.toFixed(2);$('iTaxAmt').textContent=t.toFixed(2);$('iTot').textContent=(s+t).toFixed(2);$('iBal').textContent='Rs. '+(s+t).toFixed(2)};
+window.addInvRow=()=>{let tr=document.createElement('tr');tr.className='irow';tr.innerHTML=`<td contenteditable style="border:1px solid #ddd;padding:8px">Internet Service</td><td style="border:1px solid #ddd"><input class="iq" type="number" value="1" oninput="calcInv()" style="width:55px;border:0;text-align:center"></td><td style="border:1px solid #ddd"><input class="ip" type="number" value="0" oninput="calcInv()" style="width:80px;border:0;text-align:right"></td><td class="ia" style="border:1px solid #ddd;padding:8px;text-align:right">0.00</td><td><button onclick="this.closest('tr').remove();calcInv()">✕</button></td>`;$('iRows').appendChild(tr);calcInv()};
+window.makeInv=()=>{let c=custs.find(x=>x.id==$('iCust').value);if(!c)return alert('Customer select karo');let rate=+$('iRate').value||c.price||0;
+$('invBox').innerHTML=`<div style="background:#fff;color:#222;padding:18px;border:1px solid #ddd;text-align:left">
+<div style="display:flex;justify-content:space-between;align-items:start"><img src="images%20(5).jpeg" style="width:46%"><div style="text-align:right"><h2 style="margin:0">INVOICE</h2><div contenteditable># ${esc($('iNo').value)}</div></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><div><b>Bill To:</b><div contenteditable>${esc(c.name||c.user)}</div><div contenteditable>${esc(c.area||'Charsadda')}</div><div contenteditable>${esc(c.phone||'')}</div></div>
+<div style="text-align:right">Date: <span contenteditable>${today()}</span><br>Due Date: <span contenteditable>${esc(c.due||today())}</span><div style="background:#eee;padding:8px;margin-top:8px"><b>Balance Due:</b><br><b id="iBal">Rs. 0</b></div></div></div>
+<table style="width:100%;border-collapse:collapse;margin-top:18px"><tr style="background:#333;color:#fff"><th style="padding:8px;text-align:left">Item</th><th>Quantity</th><th>Rate</th><th>Amount</th><th></th></tr><tbody id="iRows"></tbody></table>
+<button onclick="addInvRow()" style="margin-top:8px">+ Add Item</button>
+<div style="text-align:right;margin-top:12px">Subtotal: Rs. <span id="iSub">0</span><br>Tax <input id="iTax" type="number" value="0" oninput="calcInv()" style="width:50px">% : Rs. <span id="iTaxAmt">0</span><br><b>Total: Rs. <span id="iTot">0</span></b></div>
+<div contenteditable style="margin-top:16px">${esc($('iNote').value||'Thank you for your business.')}</div></div>`;
+addInvRow();let r=document.querySelector('.irow');r.children[0].textContent=$('iItem').value||c.pkg||'Internet Service';r.querySelector('.iq').value=$('iQty').value||1;r.querySelector('.ip').value=rate;calcInv()};
 </script></body></html>
