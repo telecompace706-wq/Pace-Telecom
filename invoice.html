@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pace Invoice</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:#eee;color:#222}
+.bar{background:#0b6fa4;color:#fff;padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+.bar button{padding:9px 12px;border:0;border-radius:6px;font-weight:bold}
+.page{background:#fff;max-width:800px;margin:15px auto;padding:35px;box-sizing:border-box}
+.top{display:flex;justify-content:space-between;gap:20px}
+.logo{width:300px;max-width:55%}
+h1{font-size:42px;margin:0;font-weight:400}
+.right{text-align:right}.right input{width:110px;text-align:right}
+input,textarea{border:1px solid #ddd;padding:6px;font:inherit;background:#fffdf0}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th{background:#333;color:#fff;text-align:left;padding:9px}
+td{padding:7px;border-bottom:1px solid #ddd}
+td input{width:100%;box-sizing:border-box}
+.tot{margin-left:auto;width:300px;margin-top:15px}
+.tot div{display:flex;justify-content:space-between;padding:6px}
+.tot input{width:110px;text-align:right}
+.balance{background:#eee;font-weight:bold;font-size:18px}
+.small{font-size:13px;color:#555}
+@media print{.bar,#records{display:none}body{background:#fff}.page{margin:0;max-width:none}input,textarea{border:0;background:#fff}}
+</style></head><body>
+<div class="bar">
+<button onclick="newInv()">+ New Invoice</button>
+<button onclick="saveInv()">Save</button>
+<button onclick="window.print()">Print</button>
+<button onclick="downloadPDF()">Download PDF</button>
+<button onclick="showRecords()">Old Invoices</button>
+</div>
+<div id="records" style="max-width:800px;margin:10px auto"></div>
+<div class="page" id="invoice">
+<div class="top">
+<div>
+<img class="logo" src="images%20(5).jpeg">
+<div contenteditable="true">Pace Telecom and Broadcasting Pvt Ltd<br>Charsadda, Khyber Pakhtunkhwa<br>Phone: <br>Email: </div>
+</div>
+<div class="right">
+<h1>INVOICE</h1>
+<div># <input id="invNo" value="1"></div>
+<div>Date <input id="invDate" type="date"></div>
+<div>Due Date <input id="dueDate" type="date"></div>
+<div class="balance">Balance Due<br>Rs. <span id="balTop">0</span></div>
+</div></div>
+<p class="small">BILL TO</p>
+<div contenteditable="true" id="billTo">Customer Name<br>Username: <br>Pay ID: <br>Mobile: <br>Address: </div>
+<table><thead><tr><th>Item</th><th style="width:70px">Qty</th><th style="width:110px">Rate</th><th style="width:110px">Amount</th><th></th></tr></thead>
+<tbody id="items"></tbody></table>
+<button onclick="addItem()">+ Add Item</button>
+<div class="tot">
+<div><span>Subtotal</span><b id="sub">0</b></div>
+<div><span>Tax %</span><input id="tax" type="number" value="0" oninput="calc()"></div>
+<div><span>Total</span><b id="total">0</b></div>
+<div><span>Amount Paid</span><input id="paid" type="number" value="0" oninput="calc()"></div>
+<div class="balance"><span>Balance Due</span><span id="bal">0</span></div>
+</div>
+<p class="small">Notes</p>
+<div contenteditable="true" id="notes">Thank you for using Pace Telecom.</div>
+<p class="small">Terms</p>
+<div contenteditable="true" id="terms">Please pay via JazzCash Online App only. Billing time 9am to 6pm.</div>
+</div>
+<script>
+let currentId=null;
+function today(id){document.getElementById(id).value=new Date().toISOString().slice(0,10)}
+function addItem(name='',qty=1,rate=0){
+ let tr=document.createElement('tr');
+ tr.innerHTML='<td><input class="n" value="'+name+'" placeholder="Package / Modem"></td><td><input class="q" type="number" value="'+qty+'" oninput="calc()"></td><td><input class="r" type="number" value="'+rate+'" oninput="calc()"></td><td class="a">0</td><td><button onclick="this.closest(\'tr\').remove();calc()">x</button></td>';
+ items.appendChild(tr);calc();
+}
+function calc(){
+ let s=0;
+ document.querySelectorAll('#items tr').forEach(tr=>{
+  let a=(+tr.querySelector('.q').value||0)*(+tr.querySelector('.r').value||0);
+  tr.querySelector('.a').textContent=a;s+=a;
+ });
+ let t=s+(s*(+tax.value||0)/100), b=t-(+paid.value||0);
+ sub.textContent=s;total.textContent=t;bal.textContent=b;balTop.textContent=b;
+}
+function getData(){
+ return {id:currentId||Date.now(),no:invNo.value,date:invDate.value,due:dueDate.value,billTo:billTo.innerHTML,notes:notes.innerHTML,terms:terms.innerHTML,tax:tax.value,paid:paid.value,items:[...document.querySelectorAll('#items tr')].map(tr=>({n:tr.querySelector('.n').value,q:tr.querySelector('.q').value,r:tr.querySelector('.r').value}))};
+}
+function saveInv(){
+ let all=JSON.parse(localStorage.getItem('paceInvoices')||'[]'),d=getData();currentId=d.id;
+ let i=all.findIndex(x=>x.id==d.id); if(i>=0)all[i]=d;else all.push(d);
+ localStorage.setItem('paceInvoices',JSON.stringify(all));alert('Invoice save ho gayi');
+}
+function newInv(){
+ currentId=null;let all=JSON.parse(localStorage.getItem('paceInvoices')||'[]');
+ invNo.value=all.length?Math.max(...all.map(x=>+x.no||0))+1:1;
+ billTo.innerHTML='Customer Name<br>Username: <br>Pay ID: <br>Mobile: <br>Address: ';
+ items.innerHTML='';paid.value=0;tax.value=0;today('invDate');today('dueDate');addItem();
+}
+function showRecords(){
+ let all=JSON.parse(localStorage.getItem('paceInvoices')||'[]');
+ records.innerHTML=all.map(d=>'<div style="background:#fff;padding:10px;margin:5px 0"><b>Invoice #'+d.no+'</b> '+d.date+' <button onclick="openInv('+d.id+')">Open / Edit</button></div>').join('')||'No old invoice';
+}
+function openInv(id){
+ let d=JSON.parse(localStorage.getItem('paceInvoices')||'[]').find(x=>x.id==id);if(!d)return;
+ currentId=d.id;invNo.value=d.no;invDate.value=d.date;dueDate.value=d.due;
+ billTo.innerHTML=d.billTo;notes.innerHTML=d.notes;terms.innerHTML=d.terms;tax.value=d.tax;paid.value=d.paid;
+ items.innerHTML='';d.items.forEach(x=>addItem(x.n,x.q,x.r));calc();window.scrollTo(0,0);
+}
+function downloadPDF(){
+ html2pdf().set({filename:'Pace-Invoice-'+invNo.value+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from(document.getElementById('invoice')).save();
+}
+today('invDate');today('dueDate');addItem('Internet Package',1,0);
+</script></body></html>
