@@ -1,226 +1,188 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pace Telecom</title><style>
-body{font-family:Arial;background:#eef2f7;margin:0;color:#222}
-header{background:#0b5ed7;color:white;padding:18px;text-align:center}
-.wrap{max-width:650px;margin:auto;padding:12px}
-.card,.customer{background:white;border-radius:14px;padding:16px;margin:12px 0;
-box-shadow:0 2px 8px #0002}
-input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #bbb;
-border-radius:10px;font-size:16px;box-sizing:border-box}
-button{background:#0b5ed7;color:white;border:0;font-weight:bold}
-.green{background:#198754}.red{background:#dc3545}.gray{background:#6c757d}
-.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px}
-.hidden{display:none}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:white;padding:14px;border-radius:12px;text-align:center}
-.stat b{font-size:22px;color:#0b5ed7}
-.due{color:#dc3545;font-weight:bold}.paid{color:#198754;font-weight:bold}
-</style></head><body>
-<header><h2>Pace Telecom</h2><div>Internet Billing Manager</div></header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pace Telecom - Internet Billing Manager</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#eef2f7;color:#172033}
+header{background:linear-gradient(135deg,#0757a8,#079447);color:#fff;text-align:center;padding:22px 15px 26px}
+.logo{display:inline-block;background:#fff;border-radius:14px;padding:10px 22px 8px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.logo .pace{font-size:42px;font-weight:900;letter-spacing:2px;line-height:1}
+.logo .p{color:#0757a8}.logo .a{color:#079447}.logo .c{color:#0757a8}.logo .e{color:#079447}
+.logo .sub{color:#0757a8;font-size:11px;font-weight:700;letter-spacing:1px;margin-top:3px}
+h1{margin:16px 0 4px;font-size:30px}
+header p{margin:0;opacity:.92}
+.wrap{max-width:850px;margin:auto;padding:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.07)}
+.stats b{font-size:28px;display:block;color:#0757a8}
+.stats span{color:#667085}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #cfd8e3;border-radius:10px;font-size:16px}
+button{background:#079447;color:#fff;border:0;font-weight:700;cursor:pointer}
+button.blue{background:#0757a8}
+button.red{background:#d92d20}
+button.gray{background:#667085}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.user{border-top:1px solid #e4e7ec;padding:14px 0}
+.user:first-child{border-top:0}
+.badge{display:inline-block;padding:4px 9px;border-radius:20px;font-size:13px;font-weight:700}
+.paid{background:#dcfae6;color:#067647}
+.unpaid{background:#fee4e2;color:#b42318}
+.small{color:#667085;font-size:14px;line-height:1.5}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="pace"><span class="p">P</span><span class="a">A</span><span class="c">C</span><span class="e">E</span></div>
+    <div class="sub">TELECOM AND BROADCASTING</div>
+  </div>
+  <h1>Pace Telecom</h1>
+  <p>Internet Billing Manager</p>
+</header>
+
 <div class="wrap">
-<div id="auth" class="card"><h3>Login / Sign Up</h3>
-<input id="email" type="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<button class="green" onclick="signup()">Create Account</button></div>
-<div id="app" class="hidden">
-<div class="tabs">
-<button onclick="showTab('dash')">Dashboard</button>
-<button onclick="showTab('customers')">Customers</button>
-<button onclick="showTab('add')">Add User</button>
-<button onclick="showTab('packages')">Packages</button>
-<button onclick="showTab('history')">History</button>
-<button class="gray" onclick="logout()">Logout</button></div>
-<div id="tab-dash">
-<h3 id="monthTitle"></h3><div class="stats">
-<div class="stat">Total Users<br><b id="stUsers">0</b></div>
-<div class="stat">Due Users<br><b id="stDue">0</b></div>
-<div class="stat">This Month Cash<br><b id="stCash">0</b></div>
-<div class="stat">This Month Easypaisa<br><b id="stEasy">0</b></div>
-<div class="stat">This Month Total<br><b id="stTotal">0</b></div>
-<div class="stat">Total Due Amount<br><b id="stDueAmt">0</b></div>
-</div></div>
-<div id="tab-customers" class="hidden"><h3>Customers</h3>
-<input id="search" placeholder="Search Username, Number or Pay ID">
-<button onclick="renderCustomers()">Search</button>
-<button class="gray" onclick="document.getElementById('search').value='';renderCustomers()">Clear</button>
-<div id="customerList"></div></div>
-<div id="tab-add" class="hidden"><div class="card">
-<h3 id="addTitle">New User</h3>
-<input id="cName" placeholder="Username">
-<input id="cPayId" placeholder="Pay ID">
-<input id="cPhone" placeholder="Mobile Number">
-<input id="cArea" placeholder="Area">
-<select id="pkgSelect"></select>
-<label>Connection / Due Date</label><input id="cDate" type="date">
-<input id="cNote" placeholder="Note (optional)">
-<button class="green" onclick="saveCustomer()">Save User</button>
-<button class="gray" onclick="clearForm()">Clear</button>
-</div></div>
-<div id="tab-packages" class="hidden"><div class="card">
-<h3>Package</h3>
-<input id="pkgName" placeholder="Package name, e.g. 10 Mbps">
-<input id="pkgPrice" type="number" placeholder="Price">
-<input id="pkgNote" placeholder="Note (optional)">
-<button class="green" onclick="savePackage()">Save Package</button>
-</div><div id="packageList"></div></div>
-<div id="tab-history" class="hidden"><h3>Payment History</h3>
-<div id="monthTotals"></div><div id="historyList"></div></div>
-</div></div><script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
-signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,addDoc,doc,updateDoc,deleteDoc,onSnapshot}
-from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyAF6lnZ0CZJ1nepA43nhBbpztMD25RvMSE",
-authDomain:"pace-telecom-998f8.firebaseapp.com",projectId:"pace-telecom-998f8",
-storageBucket:"pace-telecom-998f8.firebasestorage.app",
-messagingSenderId:"1027884413925",
-appId:"1:1027884413925:web:320894081ebb10688af50c"};
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-let uid=null,customers=[],packages=[],payments=[],editId=null,editPkgId=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const todayStr=()=>{let d=new Date();return d.getFullYear()+"-"+
-String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const monthStr=()=>todayStr().slice(0,7);
-window.login=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("pass").value)}
-catch(e){alert(e.message)}};
-window.signup=async()=>{try{await createUserWithEmailAndPassword(auth,$("email").value,$("pass").value)}
-catch(e){alert(e.message)}};
-window.logout=()=>signOut(auth);
-window.showTab=t=>{["dash","customers","add","packages","history"].forEach(x=>
-$("tab-"+x).classList.toggle("hidden",x!==t))};
-onAuthStateChanged(auth,user=>{
-$("auth").classList.toggle("hidden",!!user);
-$("app").classList.toggle("hidden",!user);
-if(!user)return;uid=user.uid;
-onSnapshot(collection(db,"users",uid,"customers"),s=>{
-customers=s.docs.map(d=>({id:d.id,...d.data()}));renderCustomers();renderStats()});
-onSnapshot(collection(db,"users",uid,"packages"),s=>{
-packages=s.docs.map(d=>({id:d.id,...d.data()}));renderPackages()});
-onSnapshot(collection(db,"users",uid,"payments"),s=>{
-payments=s.docs.map(d=>({id:d.id,...d.data()}));renderStats();renderHistory()})});
-function dueOf(c){let due=Number(c.remaining||0);
-if(c.nextDue&&c.nextDue<=todayStr())due+=Number(c.price||0);return due}
-function renderStats(){
-let m=monthStr(),mp=payments.filter(p=>(p.date||"").startsWith(m));
-let cash=mp.filter(p=>p.method==="Cash").reduce((a,p)=>a+Number(p.amount||0),0);
-let easy=mp.filter(p=>p.method==="Easypaisa").reduce((a,p)=>a+Number(p.amount||0),0);
-$("monthTitle").textContent="Dashboard - "+new Date().toLocaleString("en",
-{month:"long",year:"numeric"});
-$("stUsers").textContent=customers.length;
-$("stDue").textContent=customers.filter(c=>dueOf(c)>0).length;
-$("stCash").textContent="Rs. "+cash;$("stEasy").textContent="Rs. "+easy;
-$("stTotal").textContent="Rs. "+(cash+easy);
-$("stDueAmt").textContent="Rs. "+customers.reduce((a,c)=>a+Math.max(dueOf(c),0),0)}
-function renderHistory(){
-let months={};payments.forEach(p=>{let m=(p.date||"").slice(0,7);
-months[m]=(months[m]||0)+Number(p.amount||0)});
-$("monthTotals").innerHTML=Object.keys(months).sort().reverse().map(m=>
-`<div class="customer"><b>${m}</b> Total: Rs. ${months[m]}</div>`).join("");
-let list=[...payments].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-$("historyList").innerHTML=list.length?list.map(p=>
-`<div class="customer"><b>${esc(p.customerName)}</b>
-${p.payId?" | Pay ID: "+esc(p.payId):""}<br>
-Rs. ${p.amount} - ${esc(p.method)}
-${p.senderName?" | Sender: "+esc(p.senderName):""}<br>
-Date: ${esc(p.date)} | Recharged By: ${esc(p.rechargedBy||"")}
-| Received By: ${esc(p.receivedBy||"")}<br>
-<button class="red" onclick="delPayment('${p.id}')">Delete Payment</button>
-</div>`).join(""):"<p>No payments yet</p>"}
-window.delPayment=async id=>{if(confirm("Delete this payment?"))
-await deleteDoc(doc(db,"users",uid,"payments",id))};
-function renderCustomers(){
-let q=($("search").value||"").toLowerCase().trim();
-let list=customers.filter(c=>!q||(c.name||"").toLowerCase().includes(q)||
-(c.phone||"").includes(q)||String(c.payId||"").toLowerCase().includes(q));
-$("customerList").innerHTML=list.length?list.map(c=>{
-let due=dueOf(c);
-return `<div class="customer"><b>${esc(c.name)}</b>
-${c.payId?" | Pay ID: "+esc(c.payId):""}<br>
-${esc(c.phone)} | ${esc(c.area)}<br>
-${esc(c.packageName)} - Rs. ${c.price}<br>
-Next Due: ${esc(c.nextDue||"")}<br>
-${due>0?`<span class="due">Due: Rs. ${due}</span>`:
-`<span class="paid">Paid / Advance: Rs. ${Math.abs(due)}</span>`}
-${c.lastPayment?`<br>Last: Rs. ${c.lastPayment.amount} ${esc(c.lastPayment.method)}
-${c.lastPayment.senderName?"Sender: "+esc(c.lastPayment.senderName):""}
-on ${esc(c.lastPayment.date)}`:""}
-<input id="amt-${c.id}" type="number" placeholder="Amount received">
-<select id="method-${c.id}" onchange="methodChange('${c.id}')">
-<option>Cash</option><option>Easypaisa</option></select>
-<div id="senderWrap-${c.id}" class="hidden">
-<input id="sender-${c.id}" placeholder="Easypaisa Sender Name"></div>
-<select id="by-${c.id}"><option>Recharged By: Me</option>
-<option>Recharged By: Other</option></select>
-<select id="received-${c.id}"><option>Received By: Me</option>
-<option>Received By: Other</option></select>
-<button class="green" onclick="savePayment('${c.id}')">Save Payment</button>
-<button onclick="editCustomer('${c.id}')">Edit</button>
-<button class="red" onclick="delCustomer('${c.id}')">Delete</button>
-</div>`}).join(""):"<p>No customer found</p>"}window.methodChange=id=>{$("senderWrap-"+id).classList.toggle("hidden",$("method-"+id).value!=="Easypaisa")};
-window.savePayment=async id=>{
-let c=customers.find(x=>x.id===id);if(!c)return;
-let amount=Number($("amt-"+id).value||0);
-if(amount<=0){alert("Please enter amount");return}
-let method=$("method-"+id).value;
-let senderName=method==="Easypaisa"?$("sender-"+id).value.trim():"";
-if(method==="Easypaisa"&&!senderName){alert("Please write Easypaisa sender name");return}
-let pay={customerId:c.id,customerName:c.name,payId:c.payId||"",amount:amount,method:method,
-senderName:senderName,rechargedBy:$("by-"+id).value,
-receivedBy:$("received-"+id).value,date:todayStr()};
-await addDoc(collection(db,"users",uid,"payments"),pay);
-let due=dueOf(c),remaining=due-amount,nextDue=c.nextDue;
-if(c.nextDue<=todayStr()){let d=new Date(c.nextDue+"T00:00:00");
-d.setMonth(d.getMonth()+1);
-nextDue=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-await updateDoc(doc(db,"users",uid,"customers",c.id),
-{remaining:remaining,nextDue:nextDue,lastPayment:pay});
-alert("Payment saved. Remaining: Rs. "+Math.max(remaining,0))};
-window.clearForm=()=>{editId=null;$("addTitle").textContent="New User";
-["cName","cPayId","cPhone","cArea","cNote"].forEach(i=>$(i).value="");$("cDate").value=todayStr()};
-window.saveCustomer=async()=>{
-let p=packages.find(x=>x.id===$("pkgSelect").value);
-if(!$("cName").value.trim()||!p){alert("Username and package are required");return}
-let date=$("cDate").value||todayStr();
-let data={name:$("cName").value.trim(),payId:$("cPayId").value.trim(),
-phone:$("cPhone").value.trim(),area:$("cArea").value.trim(),
-packageName:p.name,price:Number(p.price),
-connectionDate:date,note:$("cNote").value.trim()};
-if(editId){let old=customers.find(x=>x.id===editId);
-if(old.connectionDate!==date)data.nextDue=date;
-await updateDoc(doc(db,"users",uid,"customers",editId),data)}
-else{data.nextDue=date;data.remaining=0;
-await addDoc(collection(db,"users",uid,"customers"),data)}
-clearForm();showTab("customers");alert("User saved")};
-window.editCustomer=id=>{let c=customers.find(x=>x.id===id);editId=id;
-$("addTitle").textContent="Edit: "+c.name;$("cName").value=c.name||"";
-$("cPayId").value=c.payId||"";$("cPhone").value=c.phone||"";
-$("cArea").value=c.area||"";$("cDate").value=c.connectionDate||todayStr();
-$("cNote").value=c.note||"";
-let p=packages.find(x=>x.name===c.packageName);if(p)$("pkgSelect").value=p.id;
-showTab("add");window.scrollTo(0,0)};
-window.delCustomer=async id=>{if(confirm("Delete this customer?"))
-await deleteDoc(doc(db,"users",uid,"customers",id))};
-function renderPackages(){
-$("pkgSelect").innerHTML=packages.map(p=>
-`<option value="${p.id}">${esc(p.name)} - Rs. ${p.price}</option>`).join("");
-$("packageList").innerHTML=packages.map(p=>
-`<div class="customer"><b>${esc(p.name)}</b> - Rs. ${p.price}
-${p.note?"<br>"+esc(p.note):""}<br>
-<button onclick="editPackage('${p.id}')">Edit</button>
-<button class="red" onclick="delPackage('${p.id}')">Delete</button></div>`).join("")}
-window.savePackage=async()=>{
-let data={name:$("pkgName").value.trim(),price:Number($("pkgPrice").value||0),
-note:$("pkgNote").value.trim()};
-if(!data.name||!data.price){alert("Write package name and price");return}
-if(editPkgId)await updateDoc(doc(db,"users",uid,"packages",editPkgId),data);
-else await addDoc(collection(db,"users",uid,"packages"),data);
-editPkgId=null;["pkgName","pkgPrice","pkgNote"].forEach(i=>$(i).value="")};
-window.editPackage=id=>{let p=packages.find(x=>x.id===id);editPkgId=id;
-$("pkgName").value=p.name;$("pkgPrice").value=p.price;$("pkgNote").value=p.note||""};
-window.delPackage=async id=>{if(confirm("Delete this package?"))
-await deleteDoc(doc(db,"users",uid,"packages",id))};
-$("cDate").value=todayStr();
-</script></body></html>
+  <div class="stats">
+    <div class="card"><b id="totalUsers">0</b><span>Total Users</span></div>
+    <div class="card"><b id="totalCash">Rs 0</b><span>Cash Collected</span></div>
+  </div>
+
+  <div class="card">
+    <input id="search" placeholder="Search name, phone ya Pay ID" oninput="render()">
+  </div>
+  <br>
+
+  <div class="card">
+    <h2>Add New User</h2>
+    <input id="name" placeholder="User Name">
+    <input id="phone" placeholder="Phone Number">
+    <div class="grid">
+      <select id="package">
+        <option>10 Mbps</option>
+        <option>20 Mbps</option>
+        <option>30 Mbps</option>
+        <option>50 Mbps</option>
+        <option>100 Mbps</option>
+      </select>
+      <input id="amount" type="number" placeholder="Monthly Amount">
+    </div>
+    <input id="sender" placeholder="Sender Name">
+    <button onclick="addUser()">Add User</button>
+  </div>
+  <br>
+
+  <div class="card">
+    <h2>Users List</h2>
+    <div id="list"></div>
+  </div>
+</div><script>
+let users = JSON.parse(localStorage.getItem("paceUsers") || "[]");
+
+function save(){
+  localStorage.setItem("paceUsers", JSON.stringify(users));
+}
+
+function addUser(){
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const pack = document.getElementById("package").value;
+  const amount = Number(document.getElementById("amount").value);
+  const sender = document.getElementById("sender").value.trim();
+
+  if(!name || !phone || !amount){
+    alert("Name, Phone aur Amount lazmi hai");
+    return;
+  }
+
+  users.unshift({
+    id: Date.now(),
+    payId: "PACE" + Math.floor(1000 + Math.random() * 9000),
+    name: name,
+    phone: phone,
+    package: pack,
+    amount: amount,
+    sender: sender,
+    paid: false
+  });
+
+  save();
+  render();
+
+  document.getElementById("name").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("amount").value = "";
+  document.getElementById("sender").value = "";
+}
+
+function togglePaid(id){
+  const user = users.find(u => u.id === id);
+  if(user){
+    user.paid = !user.paid;
+    save();
+    render();
+  }
+}
+
+function deleteUser(id){
+  if(confirm("Ye user delete kar dun?")){
+    users = users.filter(u => u.id !== id);
+    save();
+    render();
+  }
+}
+
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = document.getElementById("list");
+
+  const filtered = users.filter(u =>
+    u.name.toLowerCase().includes(q) ||
+    u.phone.includes(q) ||
+    u.payId.toLowerCase().includes(q)
+  );
+
+  document.getElementById("totalUsers").innerText = users.length;
+
+  const cash = users
+    .filter(u => u.paid)
+    .reduce((sum, u) => sum + u.amount, 0);
+
+  document.getElementById("totalCash").innerText = "Rs " + cash;
+
+  if(filtered.length === 0){
+    list.innerHTML = "<p class='small'>Koi user nahi mila.</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(u => `
+    <div class="user">
+      <b>${u.name}</b>
+      <span class="badge ${u.paid ? "paid" : "unpaid"}">
+        ${u.paid ? "PAID" : "UNPAID"}
+      </span>
+      <div class="small">
+        Pay ID: <b>${u.payId}</b><br>
+        Phone: ${u.phone}<br>
+        Package: ${u.package}<br>
+        Amount: Rs ${u.amount}<br>
+        Sender Name: ${u.sender || "-"}
+      </div>
+      <div class="actions">
+        <button class="${u.paid ? "gray" : ""}" onclick="togglePaid(${u.id})">
+          ${u.paid ? "Unpaid" : "Pay"}
+        </button>
+        <button class="blue" onclick="window.location.href='tel:${u.phone}'">Call</button>
+        <button class="red" onclick="deleteUser(${u.id})">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+render();
+</script>
+</body>
+</html>
