@@ -89,7 +89,7 @@ function saveInv(){
 function newInv(){
  currentId=null;let all=JSON.parse(localStorage.getItem('paceInvoices')||'[]');
  invNo.value=all.length?Math.max(...all.map(x=>+x.no||0))+1:1;
- billTo.innerHTML='Customer Name<br>Username: <br>Pay ID: <br>Mobile: <br>Address: ';
+ billTo.innerHTML='Name';
  items.innerHTML='';paid.value=0;tax.value=0;today('invDate');today('dueDate');addItem();
 }
 function showRecords(){
@@ -105,5 +105,5 @@ function openInv(id){
 function downloadPDF(){
  html2pdf().set({filename:'Pace-Invoice-'+invNo.value+'.pdf',html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from(document.getElementById('invoice')).save();
 }
-today('invDate');today('dueDate');addItem('Internet Package',1,0);
+today('invDate');today('dueDate');addItem('Internet Package',1,0);billTo.innerHTML='Name';
 </script></body></html>
