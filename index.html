@@ -72,10 +72,11 @@ import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
 signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,doc,updateDoc,deleteDoc,onSnapshot}
 from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyB8kK9i4Q1uO7yJ2wE5rT6yU8iO0pA3sD4",
-authDomain:"pace-telecom.firebaseapp.com",projectId:"pace-telecom",
-storageBucket:"pace-telecom.appspot.com",messagingSenderId:"123456789012",
-appId:"1:123456789012:web:abc123def456"};
+const firebaseConfig={apiKey:"AIzaSyAF6lnZ0CZJ1nepA43nhBbpztMD25RvMSE",
+authDomain:"pace-telecom-998f8.firebaseapp.com",projectId:"pace-telecom-998f8",
+storageBucket:"pace-telecom-998f8.firebasestorage.app",
+messagingSenderId:"1027884413925",
+appId:"1:1027884413925:web:320894081ebb10688af50c"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 let uid=null,customers=[],packages=[],payments=[],editId=null,editPkgId=null;
 const $=id=>document.getElementById(id);
