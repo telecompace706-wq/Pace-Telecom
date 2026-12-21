@@ -44,10 +44,13 @@ a{color:#1565c0}
 <div class="card"><h3>Pending Bills</h3><div id="overList"></div></div>
 <div class="card"><h3>Next 7 Days</h3><div id="soonList"></div></div></div>
 <div id="tab-customers" class="hidden"><div class="card"><h3>All Customers</h3>
-<input id="search" placeholder="Search name, number or area" oninput="render()">
+<input id="search" placeholder="Search Username, Number or Pay ID" oninput="render()">
+<button class="green" onclick="render()">Search</button>
+<button onclick="clearSearch()">Clear</button>
 <div id="customerList"></div></div></div>
 <div id="tab-add" class="hidden"><div class="card"><h3 id="addTitle">New User</h3>
-<input id="cName" placeholder="Name">
+<input id="cName" placeholder="Username">
+<input id="cPayId" placeholder="Pay ID">
 <input id="cPhone" placeholder="Mobile number">
 <input id="cArea" placeholder="Area">
 <select id="pkgSelect"></select>
@@ -75,6 +78,7 @@ const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 window.login=async()=>{let u=$("username").value.trim().toLowerCase();if(u==="pace")u="pace@gmail.com";try{await signInWithEmailAndPassword(auth,u,$("password").value)}catch(e){$("loginErr").textContent="Wrong username or password"}};
 window.logout=()=>signOut(auth);
 window.showTab=t=>{["dash","customers","add","packages"].forEach(x=>$("tab-"+x).classList.toggle("hidden",x!==t))};
+window.clearSearch=()=>{$("search").value="";render()};
 onAuthStateChanged(auth,user=>{
 unsubs.forEach(f=>f());unsubs=[];
 if(!user){uid=null;$("loginBox").classList.remove("hidden");$("appBox").classList.add("hidden");return}
@@ -92,10 +96,12 @@ function status(c){let t=todayStr();if(c.nextDue<t)return["over","Pending"];if(c
 let d=(new Date(c.nextDue)-new Date(t))/86400000;if(d<=7)return["soon","In "+Math.ceil(d)+" days"];return["ok","OK"]}
 function card(c){let s=status(c),due=dueOf(c),lp=c.lastPayment||null;
 return`<div class="customer"><b>${esc(c.name)}</b> <span class="badge ${s[0]}">${s[1]}</span><br>
+Pay ID: <b>${esc(c.payId||"-")}</b><br>
 📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> | ${esc(c.area)}<br>
 Package: ${esc(c.packageName)} | Fees: Rs. ${c.price}<br>
 Connection: ${fmt(c.connectionDate)} | Next Bill: <b>${fmt(c.nextDue)}</b><br>
-${due>0?`<span class="badge over">UNPAID</span><br>`:`<span class="badge ok">PAID</span><br>`}${due>0?`<span class="pend">Pending / Remaining: Rs. ${due}</span><br>`:`<span class="paid">Remaining: Rs. 0</span><br>`}
+${due>0?`<span class="badge over">UNPAID</span><br>`:`<span class="badge ok">PAID</span><br>`}
+${due>0?`<span class="pend">Pending / Remaining: Rs. ${due}</span><br>`:`<span class="paid">Remaining: Rs. 0</span><br>`}
 ${lp?`<span class="paid">Paid Rs. ${lp.amount}</span> (${fmt(lp.date)})<br>
 Recharged by: <b>${esc(lp.rechargedBy)}</b><br>
 Method: <b>${esc(lp.method)}</b>${lp.senderName?` | Easypaisa from: <b>${esc(lp.senderName)}</b>`:""}<br>
@@ -145,9 +151,9 @@ $("stats").innerHTML=`
 $("todayList").innerHTML=tod.map(card).join("")||"<p class='small'>No bills today</p>";
 $("overList").innerHTML=over.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>No pending bills</p>";
 $("soonList").innerHTML=up.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>No bills in next 7 days</p>";
-let q=($("search").value||"").toLowerCase();
-$("customerList").innerHTML=customers.filter(c=>(c.name+" "+c.phone+" "+c.area).toLowerCase().includes(q))
-.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>No customers</p>";
+let q=($("search").value||"").trim().toLowerCase();
+$("customerList").innerHTML=customers.filter(c=>(c.name+" "+c.phone+" "+(c.payId||"")+" "+c.area).toLowerCase().includes(q))
+.sort((a,b)=>a.nextDue.localeCompare(b.nextDue)).map(card).join("")||"<p class='small'>No user found</p>";
 };window.methodChange=id=>{$("senderWrap-"+id).classList.toggle("hidden",$("method-"+id).value!=="Easypaisa")};
 window.savePayment=async id=>{
 let c=customers.find(x=>x.id===id);if(!c)return;
@@ -156,7 +162,7 @@ if(amount<=0){alert("Please enter amount");return}
 let method=$("method-"+id).value;
 let senderName=method==="Easypaisa"?$("sender-"+id).value.trim():"";
 if(method==="Easypaisa"&&!senderName){alert("Please write Easypaisa sender name");return}
-let pay={customerId:c.id,customerName:c.name,amount:amount,method:method,
+let pay={customerId:c.id,customerName:c.name,payId:c.payId||"",amount:amount,method:method,
 senderName:senderName,rechargedBy:$("by-"+id).value,
 receivedBy:$("received-"+id).value,date:todayStr()};
 await addDoc(collection(db,"users",uid,"payments"),pay);
@@ -168,13 +174,14 @@ await updateDoc(doc(db,"users",uid,"customers",c.id),
 {remaining:remaining,nextDue:nextDue,lastPayment:pay});
 alert("Payment saved. Remaining: Rs. "+Math.max(remaining,0))};
 window.clearForm=()=>{editId=null;$("addTitle").textContent="New User";
-["cName","cPhone","cArea","cNote"].forEach(i=>$(i).value="");$("cDate").value=todayStr()};
+["cName","cPayId","cPhone","cArea","cNote"].forEach(i=>$(i).value="");$("cDate").value=todayStr()};
 window.saveCustomer=async()=>{
 let p=packages.find(x=>x.id===$("pkgSelect").value);
-if(!$("cName").value.trim()||!p){alert("Name and package are required");return}
+if(!$("cName").value.trim()||!p){alert("Username and package are required");return}
 let date=$("cDate").value||todayStr();
-let data={name:$("cName").value.trim(),phone:$("cPhone").value.trim(),
-area:$("cArea").value.trim(),packageName:p.name,price:Number(p.price),
+let data={name:$("cName").value.trim(),payId:$("cPayId").value.trim(),
+phone:$("cPhone").value.trim(),area:$("cArea").value.trim(),
+packageName:p.name,price:Number(p.price),
 connectionDate:date,note:$("cNote").value.trim()};
 if(editId){let old=customers.find(x=>x.id===editId);
 if(old.connectionDate!==date)data.nextDue=date;
@@ -184,8 +191,9 @@ await addDoc(collection(db,"users",uid,"customers"),data)}
 clearForm();showTab("customers");alert("User saved")};
 window.editCustomer=id=>{let c=customers.find(x=>x.id===id);editId=id;
 $("addTitle").textContent="Edit: "+c.name;$("cName").value=c.name||"";
-$("cPhone").value=c.phone||"";$("cArea").value=c.area||"";
-$("cDate").value=c.connectionDate||todayStr();$("cNote").value=c.note||"";
+$("cPayId").value=c.payId||"";$("cPhone").value=c.phone||"";
+$("cArea").value=c.area||"";$("cDate").value=c.connectionDate||todayStr();
+$("cNote").value=c.note||"";
 let p=packages.find(x=>x.name===c.packageName);if(p)$("pkgSelect").value=p.id;
 showTab("add");window.scrollTo(0,0)};
 window.delCustomer=async id=>{if(confirm("Delete this customer?"))
